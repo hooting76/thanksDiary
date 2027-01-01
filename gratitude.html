@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#354e72" />
+    <meta
+      name="description"
+      content="오늘의 감사를 기록하고 키워드와 날짜별로 돌아보는 감사일기."
+    />
+    <title>감사한 하루</title>
+    <style>
+      /* Hallmark · redesign: restyle · scope: app · genre: editorial · theme: navy paper (kept) · v2.0.0 */
+      /* Critique: compact journal typography and quiet paper surfaces replace generic rounded controls. */
+      :root {
+        --canvas: #e8edf4;
+        --paper: #f8f9fc;
+        --surface: #fcfdff;
+        --ink: #263750;
+        --muted: #52657e;
+        --navy: #405b80;
+        --navy-deep: #354e72;
+        --navy-light: #607b9f;
+        --on-navy: #f4f7fc;
+        --hero-muted: #e1e9f5;
+        --line: #d4deeb;
+        --soft: #e5edf8;
+        --tag-ink: #395578;
+        --focus: #587fb8;
+        --error: #a33540;
+        --shadow: #23334a18;
+        --font-body: system-ui, -apple-system, "Malgun Gothic", sans-serif;
+        --font-display: Georgia, "Batang", "바탕", serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        overflow-x: clip;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-body);
+        line-height: 1.65;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      button:disabled {
+        cursor: default;
+        background: var(--soft);
+        color: var(--muted);
+      }
+      .shell {
+        max-width: 880px;
+        margin: auto;
+        min-height: 100vh;
+        background: var(--paper);
+        box-shadow: 0 8px 32px var(--shadow);
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: var(--navy-deep);
+        color: var(--on-navy);
+        padding: 32px 24px 36px;
+        border-radius: 0 0 24px 24px;
+      }
+      .hero h1 {
+        position: relative;
+        z-index: 1;
+        font-family: var(--font-body);
+        font-size: clamp(36px, 7vw, 56px);
+        line-height: 1.2;
+        margin: 0 0 8px;
+        letter-spacing: -0.065em;
+        font-weight: 750;
+        min-width: 0;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+      .hero p {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        color: var(--hero-muted);
+        font-size: 16px;
+      }
+      .hero-mark {
+        position: absolute;
+        right: 24px;
+        top: 16px;
+        font-family: var(--font-display);
+        font-size: 100px;
+        line-height: 1;
+        color: var(--navy-light);
+        pointer-events: none;
+      }
+      .content {
+        padding: 24px 20px 112px;
+      }
+      .tabs {
+        display: flex;
+        gap: 24px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .tabs button {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 8px 0 12px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .tabs button.active {
+        border-bottom-color: var(--navy);
+        color: var(--navy-deep);
+      }
+      .sectionhead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h2,
+      .sectionhead h2 {
+        font-size: 24px;
+        letter-spacing: -0.045em;
+        line-height: 1.35;
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+      }
+      .muted,
+      .notice,
+      .counter,
+      .date {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .filters label:first-child {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--ink);
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 12px;
+        margin-top: 4px;
+      }
+      textarea {
+        resize: none;
+        min-height: 192px;
+        line-height: 1.75;
+      }
+      select {
+        padding-right: 8px;
+      }
+      .card,
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 12px;
+      }
+      .card {
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        color: var(--ink);
+        display: block;
+      }
+      .card:hover {
+        border-color: var(--navy-light);
+      }
+      .date {
+        font-weight: 650;
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+      .card h3 {
+        margin: 8px 0 4px;
+        font-size: 20px;
+        line-height: 1.4;
+        letter-spacing: -0.035em;
+        overflow-wrap: break-word;
+      }
+      .excerpt,
+      .detailbody {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--ink);
+      }
+      .excerpt {
+        margin: 4px 0 12px;
+        font-size: 16px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tag {
+        background: var(--soft);
+        color: var(--tag-ink);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 13px;
+      }
+      .empty {
+        text-align: center;
+        padding: 36px 16px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .empty strong {
+        display: block;
+        color: var(--navy-deep);
+        font-size: 20px;
+        letter-spacing: -0.035em;
+      }
+      .primary,
+      .secondary {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-weight: 700;
+        min-height: 44px;
+      }
+      .primary,
+      .tabs button.active.primary {
+        background: var(--navy);
+        color: var(--on-navy);
+      }
+      .primary:hover {
+        background: var(--navy-deep);
+      }
+      .secondary {
+        background: var(--soft);
+        color: var(--navy-deep);
+      }
+      .secondary:hover {
+        background: var(--line);
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .field {
+        margin: 20px 0;
+      }
+      .counter {
+        text-align: right;
+        font-size: 13px;
+      }
+      .photo {
+        max-width: 100%;
+        max-height: 300px;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      .dock {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(880px, 100%);
+        background: var(--paper);
+        border-top: 1px solid var(--line);
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+        display: flex;
+        gap: 12px;
+        z-index: 2;
+      }
+      .dock button {
+        flex: 1;
+      }
+      .detailbody {
+        margin: 20px 0;
+        font-size: 17px;
+        line-height: 1.8;
+      }
+      .notice {
+        font-size: 13px;
+        margin-top: 20px;
+      }
+      .error {
+        color: var(--error);
+        font-size: 14px;
+      }
+      .hidden,
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 650px) {
+        .hero {
+          padding: 40px 40px 44px;
+        }
+        .hero-mark {
+          right: 48px;
+          top: 16px;
+          font-size: 140px;
+        }
+        .content {
+          padding: 28px 40px 112px;
+        }
+        .filters {
+          grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .filters label:first-child {
+          grid-column: auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* Photo viewer */
+      .photo:not(.hidden) {
+        cursor: zoom-in;
+      }
+      .photo-viewer {
+        border: 0;
+        padding: 16px;
+        background: var(--navy-deep);
+        color: var(--on-navy);
+        border-radius: 16px;
+        width: min(960px, 96%);
+        max-width: 96%;
+        max-height: 94dvh;
+        overflow: auto;
+      }
+      .photo-viewer::backdrop {
+        background: var(--shadow);
+        background: color-mix(in srgb, var(--ink) 80%, transparent);
+      }
+      .viewer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .viewer-close {
+        background: var(--soft);
+        color: var(--navy-deep);
+        border: 0;
+        border-radius: 10px;
+        padding: 8px 16px;
+        min-height: 44px;
+        font-weight: 700;
+      }
+      .viewer-image.is-zoomed {
+        max-width: none;
+        max-height: none;
+        width: 150%;
+        margin: 0;
+      }
+      .viewer-tools {
+        display: flex;
+        gap: 8px;
+      }
+      .viewer-image {
+        display: block;
+        max-width: 100%;
+        max-height: 75dvh;
+        object-fit: contain;
+        margin: auto;
+        border-radius: 8px;
+      }
+      .photo-hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      .hero-verse {
+        position: relative;
+        z-index: 1;
+        margin: 16px 0 0;
+        padding: 8px 0 0 12px;
+        border-left: 2px solid var(--navy-light);
+        max-width: 620px;
+      }
+      .hero-verse p {
+        font-size: clamp(13px, 2.2vw, 15px);
+        line-height: 1.6;
+        color: var(--on-navy);
+        font-weight: 500;
+      }
+      .hero-verse em {
+        font-style: italic;
+        font-synthesis: style;
+      }
+      .hero-verse cite {
+        display: block;
+        margin-top: 4px;
+        color: var(--hero-muted);
+        font-size: 12px;
+        font-style: normal;
+      }
+
+      #photo {
+        width: auto;
+        max-width: 100%;
+        padding: 6px 8px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      #photo::file-selector-button {
+        font: inherit;
+        padding: 5px 8px;
+        margin-right: 8px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--soft);
+        color: var(--navy-deep);
+        cursor: pointer;
+      }
+
+      /* Attachment layout */
+      .photo-field {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+      }
+      .photo-field #photo {
+        display: block;
+        width: 100%;
+        max-width: 320px;
+        margin: 0;
+        overflow: hidden;
+      }
+      .photo-field #preview {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: min(100%, 320px);
+        max-height: 240px;
+        object-fit: contain;
+        margin: 0;
+        align-self: flex-start;
+      }
+      .photo-field #removePhoto {
+        display: block;
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      .photo-field #preview.hidden,
+      .photo-field #removePhoto.hidden {
+        display: none !important;
+      }
+      @media (max-width: 420px) {
+        .photo-field #photo {
+          max-width: 100%;
+        }
+        .photo-field #preview {
+          max-width: 100%;
+          max-height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <span class="hero-mark" aria-hidden="true">“</span>
+        <h1>감사한 하루</h1>
+        <p>오늘의 작은 감사들을 기록해 보세요.</p>
+        <blockquote class="hero-verse">
+          <p>
+            <em
+              >범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의
+              뜻이니라</em
+            >
+          </p>
+          <cite>데살로니가전서 5장 18절 · 개역한글</cite>
+        </blockquote>
+      </header>
+      <div class="content">
+        <nav class="tabs" id="tabs">
+          <button id="listTab" class="active">일기 모아보기</button
+          ><button id="writeTab">새 일기</button>
+        </nav>
+        <section id="listView">
+          <div class="sectionhead">
+            <h2>나의 감사일기</h2>
+            <span class="muted" id="count"></span>
+          </div>
+          <div class="filters">
+            <label
+              >키워드<select id="keywordFilter">
+                <option value="">전체 키워드</option>
+              </select></label
+            ><label
+              >연도<select id="yearFilter">
+                <option value="">전체 연도</option>
+              </select></label
+            ><label
+              >월<select id="monthFilter">
+                <option value="">전체 월</option>
+              </select></label
+            >
+          </div>
+          <label
+            >정렬<select id="sort">
+              <option value="new">최신순</option>
+              <option value="old">오래된순</option>
+            </select></label
+          >
+          <div id="cards" style="margin-top: 16px"></div>
+        </section>
+        <section id="editor" class="hidden">
+          <div class="panel">
+            <h2 id="editHeading">새 감사일기</h2>
+            <div class="muted" id="editDate"></div>
+            <form id="form">
+              <div class="field">
+                <label for="title">제목 · 선택</label
+                ><input
+                  id="title"
+                  maxlength="100"
+                  placeholder="오늘을 한 문장으로"
+                />
+              </div>
+              <div class="field">
+                <label for="body">본문 · 필수</label
+                ><textarea
+                  id="body"
+                  maxlength="500"
+                  required
+                  placeholder="오늘 감사했던 일과 그 이유를 적어 주세요."
+                ></textarea>
+                <div class="counter" id="counter">0 / 500자</div>
+              </div>
+              <div class="field photo-field">
+                <label for="photo">사진 · 선택</label
+                ><input id="photo" type="file" accept="image/*" /><img
+                  id="preview"
+                  src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                  class="photo hidden"
+                  alt="사진 미리보기"
+                /><button
+                  type="button"
+                  id="removePhoto"
+                  class="secondary hidden"
+                >
+                  사진 제거
+                </button>
+              </div>
+              <div class="field">
+                <label for="keywords">키워드 · 필수</label
+                ><input id="keywords" required placeholder="가족, 산책, 일상" />
+                <div class="muted">쉼표로 구분해 입력해 주세요.</div>
+              </div>
+              <div id="error" class="error" role="alert"></div>
+              <div class="actions">
+                <button class="primary" type="submit">일기 저장</button
+                ><button type="button" class="secondary" id="cancel">
+                  취소
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+        <section id="detail" class="hidden"></section>
+        <p class="notice">
+          일기는 이 브라우저에 저장됩니다. 브라우저 데이터를 삭제하면 일기도
+          사라질 수 있습니다.
+        </p>
+      </div>
+      <div class="dock">
+        <button class="secondary" id="home">모아보기</button
+        ><button class="primary" id="newEntry">＋ 감사일기 쓰기</button>
+      </div>
+    </main>
+    <dialog class="photo-viewer" id="photoViewer" aria-label="사진 확대 보기">
+      <div class="viewer-bar">
+        <strong>사진 확대 보기</strong>
+        <div class="viewer-tools">
+          <button
+            type="button"
+            class="viewer-close"
+            id="zoomViewer"
+            aria-pressed="false"
+          >
+            더 크게</button
+          ><button type="button" class="viewer-close" id="closeViewer">
+            닫기
+          </button>
+        </div>
+      </div>
+      <img id="viewerImage" class="viewer-image" alt="확대한 일기 사진" />
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const key = "gratitude-journal-v1";
+      let entries = [],
+        editing = null,
+        photoData = "",
+        photoPending = false,
+        active = "list";
+      try {
+        entries = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(entries)) entries = [];
+      } catch (e) {
+        entries = [];
+      }
+      const day = (d = new Date()) =>
+        [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, "0"),
+          String(d.getDate()).padStart(2, "0"),
+        ].join("-");
+      const displayDate = (s) => s.replaceAll("-", ". ");
+      function el(tag, cls, txt) {
+        let n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt != null) n.textContent = txt;
+        return n;
+      }
+      function button(t, cls, fn) {
+        let b = el("button", cls, t);
+        b.type = "button";
+        b.onclick = fn;
+        return b;
+      }
+      function view(v) {
+        active = v;
+        ["listView", "editor", "detail"].forEach((x) =>
+          $(x).classList.toggle(
+            "hidden",
+            x !== { list: "listView", edit: "editor", detail: "detail" }[v],
+          ),
+        );
+        $("tabs").classList.toggle("hidden", v === "detail");
+        $("listTab").classList.toggle("active", v === "list");
+        $("writeTab").classList.toggle("active", v === "edit");
+        window.scrollTo(0, 0);
+      }
+      function persist(next) {
+        try {
+          localStorage.setItem(key, JSON.stringify(next));
+          entries = next;
+          return true;
+        } catch (e) {
+          $("error").textContent =
+            "저장 공간이 부족합니다. 사진 크기를 줄여 다시 시도해 주세요.";
+          return false;
+        }
+      }
+      function options(id, arr, label) {
+        let s = $(id),
+          old = s.value;
+        s.replaceChildren(new Option(label, ""));
+        arr.forEach((v) => s.add(new Option(v, v)));
+        if (arr.includes(old)) s.value = old;
+      }
+      function list() {
+        view("list");
+        options(
+          "keywordFilter",
+          [...new Set(entries.flatMap((e) => e.keywords))].sort(),
+          "전체 키워드",
+        );
+        options(
+          "yearFilter",
+          [...new Set(entries.map((e) => e.date.slice(0, 4)))].sort().reverse(),
+          "전체 연도",
+        );
+        render();
+      }
+      for (let i = 1; i <= 12; i++)
+        $("monthFilter").add(new Option(i + "월", String(i).padStart(2, "0")));
+      function tags(ks) {
+        let n = el("div", "tags");
+        ks.forEach((k) => n.append(el("span", "tag", "#" + k)));
+        return n;
+      }
+      function render() {
+        let k = $("keywordFilter").value,
+          y = $("yearFilter").value,
+          m = $("monthFilter").value;
+        let a = entries
+          .filter(
+            (e) =>
+              (!k || e.keywords.includes(k)) &&
+              (!y || e.date.startsWith(y)) &&
+              (!m || e.date.slice(5, 7) === m),
+          )
+          .sort(
+            (a, b) =>
+              ($("sort").value === "new" ? -1 : 1) * (a.created - b.created),
+          );
+        $("count").textContent = a.length + "개 기록";
+        let box = $("cards");
+        box.replaceChildren();
+        if (!a.length) {
+          let n = el("div", "empty");
+          n.append(
+            el(
+              "strong",
+              "",
+              entries.length
+                ? "해당하는 일기가 없어요"
+                : "아직 감사일기가 없어요",
+            ),
+            el(
+              "p",
+              "",
+              entries.length
+                ? "필터를 바꿔 보세요."
+                : "첫 번째 감사의 순간을 기록해 보세요.",
+            ),
+            button("새 일기 쓰기", "primary", () => edit()),
+          );
+          box.append(n);
+          return;
+        }
+        a.forEach((e) => {
+          let b = button("", "card", () => detail(e.id));
+          b.append(
+            el("div", "date", displayDate(e.date)),
+            el("h3", "", e.title || "제목 없는 감사일기"),
+            el(
+              "div",
+              "excerpt",
+              e.body.length > 110 ? e.body.slice(0, 110) + "…" : e.body,
+            ),
+            tags(e.keywords),
+          );
+          box.append(b);
+        });
+      }
+      function updatePhoto() {
+        let p = $("preview");
+        p.classList.toggle("hidden", !photoData);
+        $("removePhoto").classList.toggle("hidden", !photoData);
+        if (photoData) p.src = photoData;
+        else p.removeAttribute("src");
+      }
+      function edit(id) {
+        let e = entries.find((x) => x.id === id);
+        if (e && e.date !== day()) return;
+        editing = e ? e.id : null;
+        photoData = e?.photo || "";
+        photoPending = false;
+        $("form").reset();
+        $("title").value = e?.title || "";
+        $("body").value = e?.body || "";
+        $("keywords").value = e?.keywords.join(", ") || "";
+        $("editHeading").textContent = e ? "오늘 일기 수정" : "새 감사일기";
+        $("editDate").textContent = displayDate(e?.date || day());
+        $("error").textContent = "";
+        $("counter").textContent = $("body").value.length + " / 500자";
+        updatePhoto();
+        view("edit");
+      }
+      $("body").oninput = () => {
+        $("counter").textContent = $("body").value.length + " / 500자";
+      };
+      let photoToken = 0;
+      $("photo").onchange = async () => {
+        let file = $("photo").files[0];
+        if (!file) return;
+        let token = ++photoToken;
+        photoPending = true;
+        $("error").textContent = "";
+        try {
+          let bmp = await createImageBitmap(file);
+          let scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+          let c = document.createElement("canvas");
+          c.width = Math.round(bmp.width * scale);
+          c.height = Math.round(bmp.height * scale);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          bmp.close();
+          if (token === photoToken) {
+            photoData = c.toDataURL("image/jpeg", 0.78);
+            updatePhoto();
+          }
+        } catch (e) {
+          $("error").textContent = "사진을 불러올 수 없습니다.";
+        } finally {
+          if (token === photoToken) photoPending = false;
+        }
+      };
+      $("removePhoto").onclick = () => {
+        ++photoToken;
+        photoPending = false;
+        photoData = "";
+        $("photo").value = "";
+        updatePhoto();
+      };
+      $("form").onsubmit = (ev) => {
+        ev.preventDefault();
+        if (photoPending) {
+          $("error").textContent = "사진을 불러오는 중입니다.";
+          return;
+        }
+        let body = $("body").value.trim(),
+          keywords = [
+            ...new Set(
+              $("keywords")
+                .value.split(/[,，]/)
+                .map((x) => x.trim().replace(/^#+/, ""))
+                .filter(Boolean),
+            ),
+          ];
+        if (!body || !keywords.length) {
+          $("error").textContent = "본문과 키워드를 입력해 주세요.";
+          return;
+        }
+        let old = entries.find((e) => e.id === editing);
+        if (old && old.date !== day()) {
+          $("error").textContent = "작성한 당일에만 수정할 수 있습니다.";
+          return;
+        }
+        let e = {
+          id:
+            old?.id ||
+            crypto.randomUUID?.() ||
+            String(Date.now()) + Math.random(),
+          created: old?.created || Date.now(),
+          date: old?.date || day(),
+          title: $("title").value.trim(),
+          body,
+          keywords,
+          photo: photoData,
+        };
+        if (
+          persist(
+            old
+              ? entries.map((x) => (x.id === old.id ? e : x))
+              : [...entries, e],
+          )
+        ) {
+          photoToken++;
+          list();
+        }
+      };
+      function detail(id) {
+        let e = entries.find((x) => x.id === id);
+        if (!e) return;
+        view("detail");
+        let box = $("detail");
+        box.replaceChildren();
+        let p = el("div", "panel");
+        p.append(
+          el("div", "date", displayDate(e.date)),
+          el("h2", "", e.title || "제목 없는 감사일기"),
+          el("div", "detailbody", e.body),
+          tags(e.keywords),
+        );
+        if (e.photo) {
+          let img = el("img", "photo");
+          img.src = e.photo;
+          img.alt = "일기 사진";
+          p.append(img);
+        }
+        let a = el("div", "actions");
+        a.append(button("목록으로", "secondary", list));
+        if (e.date === day())
+          a.append(button("수정", "secondary", () => edit(id)));
+        a.append(button("이미지 공유", "primary", () => share(e)));
+        p.append(a);
+        box.append(p);
+      }
+      async function share(e) {
+        try {
+          await document.fonts.ready;
+          let c = document.createElement("canvas"),
+            ctx = c.getContext("2d");
+          c.width = 900;
+          function wrap(t, size, max) {
+            ctx.font = size + "px system-ui, sans-serif";
+            let lines = [];
+            for (let para of t.split("\n")) {
+              let line = "";
+              for (let ch of para) {
+                if (ctx.measureText(line + ch).width > max && line) {
+                  lines.push(line);
+                  line = "";
+                }
+                line += ch;
+              }
+              lines.push(line);
+            }
+            return lines;
+          }
+          let titles = wrap(e.title || "감사한 하루", 42, 764),
+            lines = wrap(e.body, 29, 764),
+            ks = wrap(e.keywords.map((k) => "#" + k).join("  "), 24, 764);
+          let img = null;
+          if (e.photo) {
+            img = new Image();
+            img.src = e.photo;
+            await img.decode();
+          }
+          let ph = img ? Math.min(360, (764 * img.height) / img.width) : 0;
+          c.height =
+            180 +
+            titles.length * 55 +
+            lines.length * 45 +
+            ks.length * 36 +
+            ph +
+            100;
+          ctx.fillStyle = "#e9eff8";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(28, 28, 844, c.height - 56, 28);
+          ctx.fill();
+          let y = 84;
+          ctx.fillStyle = "#536f95";
+          ctx.font = "22px system-ui";
+          ctx.fillText("감사한 하루  ·  " + displayDate(e.date), 68, y);
+          y += 62;
+          ctx.fillStyle = "#263951";
+          ctx.font = "bold 42px system-ui";
+          for (let l of titles) {
+            ctx.fillText(l, 68, y);
+            y += 55;
+          }
+          y += 18;
+          ctx.font = "29px system-ui";
+          for (let l of lines) {
+            ctx.fillText(l, 68, y);
+            y += 45;
+          }
+          y += 18;
+          ctx.fillStyle = "#405b80";
+          ctx.font = "24px system-ui";
+          for (let l of ks) {
+            ctx.fillText(l, 68, y);
+            y += 36;
+          }
+          if (img) {
+            let w = Math.min(764, (ph * img.width) / img.height);
+            ctx.drawImage(img, 68, y, w, ph);
+          }
+          let blob = await new Promise((r) => c.toBlob(r, "image/png"));
+          if (!blob) throw Error();
+          let f = new File([blob], "감사일기-" + e.date + ".png", {
+            type: "image/png",
+          });
+          if (navigator.canShare?.({ files: [f] })) {
+            try {
+              await navigator.share({ files: [f], title: "감사일기" });
+              return;
+            } catch (err) {
+              if (err.name === "AbortError") return;
+            }
+          }
+          let url = URL.createObjectURL(blob),
+            a = document.createElement("a");
+          a.href = url;
+          a.download = f.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        } catch (err) {
+          alert("공유 이미지를 만들지 못했습니다. 다시 시도해 주세요.");
+        }
+      }
+      ["keywordFilter", "yearFilter", "monthFilter", "sort"].forEach(
+        (id) => ($(id).onchange = render),
+      );
+      $("home").onclick = $("listTab").onclick = list;
+      $("newEntry").onclick = $("writeTab").onclick = () => edit();
+      $("cancel").onclick = () => (editing ? detail(editing) : list());
+      list();
+    </script>
+    <script>
+      const viewer = document.getElementById("photoViewer");
+      const viewerImage = document.getElementById("viewerImage");
+      let viewerTrigger = null;
+      function openPhoto(img) {
+        if (!img.getAttribute("src") || img.classList.contains("hidden"))
+          return;
+        viewerTrigger = img;
+        viewerImage.src = img.src;
+        viewer.showModal();
+      }
+      function preparePhoto(img) {
+        img.tabIndex = 0;
+        img.setAttribute("role", "button");
+        img.setAttribute("aria-label", "사진 확대 보기");
+        img.title = "눌러서 사진 확대";
+      }
+      document.addEventListener("click", (ev) => {
+        const img = ev.target.closest?.("img.photo");
+        if (img) {
+          preparePhoto(img);
+          openPhoto(img);
+        }
+      });
+      document.addEventListener("keydown", (ev) => {
+        const img = ev.target.closest?.("img.photo");
+        if (img && (ev.key === "Enter" || ev.key === " ")) {
+          ev.preventDefault();
+          openPhoto(img);
+        }
+      });
+      const preview = document.getElementById("preview");
+      preparePhoto(preview);
+      const photoObserver = new MutationObserver(() => {
+        document.querySelectorAll("#detail img.photo").forEach(preparePhoto);
+      });
+      photoObserver.observe(document.getElementById("detail"), {
+        childList: true,
+        subtree: true,
+      });
+      const zoomButton = document.getElementById("zoomViewer");
+      zoomButton.onclick = () => {
+        const zoomed = viewerImage.classList.toggle("is-zoomed");
+        zoomButton.textContent = zoomed ? "원래 크기" : "더 크게";
+        zoomButton.setAttribute("aria-pressed", String(zoomed));
+      };
+      document.getElementById("closeViewer").onclick = () => viewer.close();
+      viewer.addEventListener("click", (ev) => {
+        if (ev.target === viewer) viewer.close();
+      });
+      viewer.addEventListener("close", () => {
+        viewerImage.removeAttribute("src");
+        viewerImage.classList.remove("is-zoomed");
+        zoomButton.textContent = "더 크게";
+        zoomButton.setAttribute("aria-pressed", "false");
+        viewerTrigger?.focus();
+        viewerTrigger = null;
+      });
+    </script>
+    <script>
+      const gratitudeVerses = [
+        [
+          "범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라",
+          "데살로니가전서 5장 18절",
+        ],
+        [
+          "여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다",
+          "시편 136편 1절",
+        ],
+        [
+          "감사함으로 그 문에 들어가며 찬송함으로 그 궁정에 들어가서 그에게 감사하며 그 이름을 송축할찌어다",
+          "시편 100편 4절",
+        ],
+        ["또한 너희는 감사하는 자가 되라", "골로새서 3장 15절"],
+        [
+          "또 무엇을 하든지 말에나 일에나 다 주 예수의 이름으로 하고 그를 힘입어 하나님 아버지께 감사하라",
+          "골로새서 3장 17절",
+        ],
+        [
+          "범사에 우리 주 예수 그리스도의 이름으로 항상 아버지 하나님께 감사하며",
+          "에베소서 5장 20절",
+        ],
+        [
+          "감사로 하나님께 제사를 드리며 지극히 높으신 자에게 네 서원을 갚으며",
+          "시편 50편 14절",
+        ],
+        [
+          "내가 노래로 하나님의 이름을 찬송하며 감사함으로 하나님을 광대하시다 하리니",
+          "시편 69편 30절",
+        ],
+      ];
+      let verseDay = "";
+      function updateDailyVerse() {
+        const now = new Date();
+        const ordinal = Math.floor(
+          Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000,
+        );
+        if (verseDay === String(ordinal)) return;
+        verseDay = String(ordinal);
+        const [text, reference] =
+          gratitudeVerses[
+            ((ordinal % gratitudeVerses.length) + gratitudeVerses.length) %
+              gratitudeVerses.length
+          ];
+        document.querySelector(".hero-verse em").textContent = text;
+        document.querySelector(".hero-verse cite").textContent =
+          reference + " · 개역한글";
+      }
+      updateDailyVerse();
+      setInterval(updateDailyVerse, 30000);
+      document.addEventListener("visibilitychange", updateDailyVerse);
+      window.addEventListener("focus", updateDailyVerse);
+    </script>
+  </body>
+</html>
